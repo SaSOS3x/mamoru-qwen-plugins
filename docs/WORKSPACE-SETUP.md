@@ -20,7 +20,10 @@ qwen extensions install <owner>/mamoru-qwen-plugins
     "mamoru": {
       "command": "python",
       "args": ["F:\\Qwen\\QwenWorkspace\\mamoru-qwen-plugins\\server\\main.py"],
-      "env": { "MAMORU_SKILLS": "F:\\Qwen\\QwenWorkspace\\mamoru-qwen-plugins\\server\\skills" },
+      "env": {
+        "MAMORU_SKILLS": "F:\\Qwen\\QwenWorkspace\\mamoru-qwen-plugins\\server\\skills",
+        "MAMORU_LAB": "F:\\Qwen\\QwenWorkspace\\mamoru-qwen-plugins\\skills-lab"
+      },
       "timeout": 30000,
       "trust": false
     }
@@ -55,5 +58,12 @@ qwen extensions install <owner>/mamoru-qwen-plugins
 5. «прогони харнесс project-journal с мутацией» → `run_harness(skill, mutate=true)`
    → exit 0 + mutation_red: true.
 6. Заглушки: `get_skill(name, agent="deepseek")` → status: stub (честно, без тела).
-7. Smoke из терминала: `python tests/smoke_mcp.py --with-harness`,
+7. Журналы разработки: `lab_index` → `get_lab_journal("skill-forge")` (что привело к
+   ошибкам, что помогло); resource `@mamoru:lab/project-journal`.
+8. Smoke из терминала: `python tests/smoke_mcp.py --with-harness --with-domain --with-lab`,
    приёмка всех харнессов: `python tests/run_all_harnesses.py`.
+
+Конфиг выше проверен вживую 2026-12-13 (Windows, Python 3.14): settings.json валиден,
+hook-команда `type .qwen\skill_reminder.json` выдаёт корректный JSON, smoke 25/25.
+После правки `.qwen/settings.json` нужна перезагрузка сессии Qwen — MCP-серверы
+подхватываются при старте сессии.
