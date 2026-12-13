@@ -1,0 +1,23 @@
+{
+  "agent": "claude",
+  "status": "stub",
+  "display_name": "Claude Code",
+  "message": "Заглушка: адаптация навыков под Claude Code в этом сервере не реализована. Исходник - mamoru-claude-plugins (plugins/<плагин>/skills/<навык>, CLAUDE_SKILL_DIR, Bash=Git Bash на Windows). Тела навыков здесь адаптированы под Qwen Code и для Claude Code не проверены.",
+  "shell": "Bash (Git Bash на Windows)",
+  "tool_map_from_qwen": {
+    "run_shell_command": "Bash",
+    "read_file": "Read",
+    "write_file": "Write",
+    "edit": "Edit",
+    "grep_search": "Grep",
+    "glob": "Glob",
+    "agent": "Agent",
+    "task_create": "TodoWrite / TaskCreate",
+    "get_skill": "Skill"
+  },
+  "todo": [
+    "Вернуть раскладку plugins/<плагин>/skills/<навык> и marketplace.json",
+    "Заменить относительные пути на CLAUDE_SKILL_DIR, cmd.exe-факты на Git Bash",
+    "Вернуть таблицу моделей Opus/Sonnet/Haiku и перемерить харнессы"
+  ]
+}

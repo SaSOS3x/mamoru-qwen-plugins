@@ -1,0 +1,1 @@
+{"type": "minecraft:min", "argument1": "dc:offset_raw", "argument2": {"type": "minecraft:add", "argument1": {"type": "minecraft:mul", "argument1": 0.4, "argument2": "dc:offset_raw"}, "argument2": 0.3}}

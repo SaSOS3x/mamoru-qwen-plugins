@@ -1,0 +1,25 @@
+{
+  "type": "sampler",
+  "timeWindows": [60000],
+  "timeWindowStatistics": {
+    "0": {"tps": 12.5, "msptMedian": 40.0, "msptMax": 120.0, "ticks": 200, "entities": 300, "chunks": 400}
+  },
+  "classSources": {
+    "dev.latvian.mods.kubejs.event.EventHandler": "kubejs",
+    "com.example.mymod.ModHandler": "mymod"
+  },
+  "threads": [
+    {
+      "name": "Server thread",
+      "time": 0,
+      "times": [1000.0],
+      "childrenRefs": [0],
+      "children": [
+        {"time": 0, "children": [], "className": "net.minecraft.server.MinecraftServer", "methodName": "runServer", "parentLineNumber": 0, "lineNumber": 0, "methodDesc": "", "times": [1000.0], "childrenRefs": [1, 2]},
+        {"time": 0, "children": [], "className": "net.minecraft.server.level.ServerChunkCache", "methodName": "getChunkBlocking", "parentLineNumber": 0, "lineNumber": 0, "methodDesc": "", "times": [800.0], "childrenRefs": []},
+        {"time": 0, "children": [], "className": "dev.latvian.mods.kubejs.event.EventHandler", "methodName": "post", "parentLineNumber": 0, "lineNumber": 0, "methodDesc": "", "times": [200.0], "childrenRefs": [3]},
+        {"time": 0, "children": [], "className": "com.example.mymod.ModHandler", "methodName": "onTick", "parentLineNumber": 0, "lineNumber": 0, "methodDesc": "", "times": [150.0], "childrenRefs": []}
+      ]
+    }
+  ]
+}

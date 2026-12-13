@@ -1,0 +1,2 @@
+# Исправленный accessor по эразу NeoForge 21.1.264: поле mob = Mob, не Monster.
+RangedCrossbowAttackGoalAccessor mob ()Lnet/minecraft/world/entity/Mob;

@@ -1,0 +1,4 @@
+# Грязный targets: клиентский класс + класс без replacement.
+net/minecraft/world/level/block/ShojiDoubleDoorBlock
+net/minecraft/client/gui/screens/TitleScreen
+net/minecraft/world/level/block/ShojiTripleDoorBlock

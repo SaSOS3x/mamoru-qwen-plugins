@@ -1,0 +1,7 @@
+# Не клиентский рендер - навык НЕ активируется.
+src/main/java/com/x/common/LimbRegen.java
+src/main/java/com/x/server/HealHandler.java
+src/main/java/com/x/CommonConfig.java
+src/main/java/com/x/client/ClientConfig.java
+src/main/resources/data/x/worldgen/density_function/offset.json
+build.gradle

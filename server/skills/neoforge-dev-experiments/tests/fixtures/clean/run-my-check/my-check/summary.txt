@@ -1,0 +1,3 @@
+world loaded: sign SodiumWorldRenderer resolved
+tour steps: 12 done, 0 skipped
+RESULT PASS

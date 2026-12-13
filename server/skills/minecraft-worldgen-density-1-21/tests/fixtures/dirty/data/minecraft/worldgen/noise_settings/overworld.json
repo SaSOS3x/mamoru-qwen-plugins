@@ -1,0 +1,1 @@
+{"noise": {"min_y": -64, "height": 0, "size_horizontal": 1, "size_vertical": 2}, "noise_router": {"barrier": "minecraft:overworld/barrier", "continents": "minecraft:overworld/continents", "erosion": "minecraft:overworld/erosion", "depth": "minecraft:overworld/depth", "final_density": "minecraft:overworld/final_density"}}

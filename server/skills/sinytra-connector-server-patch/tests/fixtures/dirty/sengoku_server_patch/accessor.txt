@@ -1,0 +1,2 @@
+# Грязный accessor: всё ещё Monster (ванильный srg), а не Mob (NeoForge эразур).
+RangedCrossbowAttackGoalAccessor mob ()Lnet/minecraft/world/entity/monster/Monster;

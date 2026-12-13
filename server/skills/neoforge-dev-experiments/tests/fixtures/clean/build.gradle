@@ -1,0 +1,19 @@
+// Шаблон run-конфигурации на опыт (ModDevGradle). Иллюстративная фикстура.
+plugins { id 'net.neoforged.moddev' }
+
+neoForge {
+    runs {
+        myCheck {                                   // Gradle task runMyCheck
+            client()                                // server-проверка: server() и programArgument '--nogui'
+            systemProperty 'mymod.experiment', 'my-check'
+            gameDirectory = project.file('run-my-check')
+        }
+    }
+}
+
+// Свежий мир на каждый прогон (работает с configuration cache).
+def w = file('run-my-check/world')
+tasks.matching { it.name == 'runMyCheck' }.configureEach { doFirst { w.deleteDir() } }
+
+// Gradle 9: src/test с обычными check-программами без JUnit не должен валить test.
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }

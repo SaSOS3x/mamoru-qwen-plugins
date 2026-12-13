@@ -1,0 +1,4 @@
+onboardAccessibility:false
+soundCategory_master:0.0
+enableVsync:false
+maxFps:120

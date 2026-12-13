@@ -1,0 +1,1 @@
+Uppercase name under kubejs/assets -> startup error "Invalid file name".

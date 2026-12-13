@@ -1,0 +1,3 @@
+world loaded
+tour steps: 12 done
+done

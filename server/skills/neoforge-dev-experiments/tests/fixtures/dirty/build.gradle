@@ -1,0 +1,11 @@
+// Грязный шаблон: нет свежего мира, нет failOnNoDiscoveredTests.
+plugins { id 'net.neoforged.moddev' }
+neoForge {
+    runs {
+        myCheck {
+            client()
+            systemProperty 'mymod.experiment', 'my-check'
+            gameDirectory = project.file('run-my-check')
+        }
+    }
+}

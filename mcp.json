@@ -1,0 +1,1 @@
+{"mcpServers": {"mamoru": {"command": "python", "args": ["${PLUGIN_ROOT}/server/main.py"], "env": {"MAMORU_SKILLS": "${PLUGIN_ROOT}/server/skills"}, "timeout": 30000, "trust": false}}}

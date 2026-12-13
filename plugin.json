@@ -1,0 +1,1 @@
+{"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "name": "mamoru", "version": "2.0.0", "description": "Mamoru skills served via MCP; local guide teaches usage."}

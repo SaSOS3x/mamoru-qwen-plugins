@@ -1,0 +1,6 @@
+# Клиентские пути рендера - навык активируется.
+src/main/java/com/x/client/hud/HudOverlay.java
+src/main/java/com/x/client/gui/HudScreen.java
+src/main/java/com/x/client/render/HudRenderer.java
+src/main/java/com/x/client/overlay/WaveOverlay.java
+src/main/resources/assets/x/textures/gui/hud/panel.png

@@ -1,0 +1,4 @@
+# Серверные классы для замены (без client/Screen/Renderer).
+net/minecraft/world/level/block/ShojiDoubleDoorBlock
+net/minecraft/world/level/block/ShojiTripleDoorBlock
+net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoalAccessor

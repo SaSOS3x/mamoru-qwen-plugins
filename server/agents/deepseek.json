@@ -1,0 +1,23 @@
+{
+  "agent": "deepseek",
+  "status": "stub",
+  "display_name": "DeepSeek Harness (DSH)",
+  "message": "Заглушка: адаптация навыков под DSH в этом сервере не реализована. Исходный порт жил в mamoru-dsh-plugins (skills/<компонент>/<навык>, инструмент skill, оболочка Windows PowerShell 5.1). Тела навыков здесь адаптированы под Qwen Code и для DSH не проверены.",
+  "shell": "pwsh (Windows PowerShell 5.1)",
+  "tool_map_from_qwen": {
+    "run_shell_command": "pwsh",
+    "read_file": "read",
+    "write_file": "write",
+    "edit": "edit",
+    "grep_search": "grep",
+    "glob": "glob",
+    "agent": "subagent / subagent_fork",
+    "task_create": "todo_write",
+    "get_skill": "skill <name>"
+  },
+  "todo": [
+    "Вернуть раскладку skills/<компонент>/<навык> и провайдер lib/*.js из mamoru-dsh-plugins",
+    "Переписать тела под PowerShell 5.1 и модели deepseek-flash/deepseek-v4-pro с effort",
+    "Перемерить харнессы в DSH (windows-класс требует pwsh-раннера)"
+  ]
+}

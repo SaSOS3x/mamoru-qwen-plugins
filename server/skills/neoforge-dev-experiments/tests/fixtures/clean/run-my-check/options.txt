@@ -1,0 +1,5 @@
+onboardAccessibility:false
+soundCategory_master:0.0
+pauseOnLostFocus:false
+enableVsync:false
+maxFps:260

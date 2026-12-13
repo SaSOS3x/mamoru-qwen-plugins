@@ -1,0 +1,34 @@
+{
+  "agent": "qwen",
+  "status": "active",
+  "display_name": "Qwen Code",
+  "shell": "cmd.exe /d /s /c (Windows), bash -c (другие ОС)",
+  "skills_layout": "server/skills/<name>/SKILL.md; локально в Qwen только skills/mamoru-guide",
+  "invocation": {
+    "tools": "catalog -> get_skill(name) -> run_harness(skill)",
+    "slash": "/mamoru_<name_with_underscores>",
+    "resource": "@mamoru:skill/<name>"
+  },
+  "tool_map_from_dsh": {
+    "pwsh": "run_shell_command (cmd.exe на Windows)",
+    "read": "read_file",
+    "write": "write_file",
+    "edit": "edit",
+    "grep": "grep_search",
+    "glob": "glob",
+    "subagent": "agent (subagent_type)",
+    "subagent_fork": "agent (fork)",
+    "send_message": "send_message",
+    "workflow": "workflow",
+    "todo_write": "task_create / task_update",
+    "ask_user_question": "ask_user_question",
+    "web_search": "web_search",
+    "web_fetch": "web_fetch",
+    "skill <name>": "get_skill(name) или /mamoru_<name>"
+  },
+  "models": {
+    "note": "В Qwen нет таблицы deepseek-flash/deepseek-v4-pro и уровней effort; выбор модели - model: fast / authType:modelId. Параметр effort пока не поддержан.",
+    "principle": "Готовый путь - дешёвая/быстрая модель; нет пути и ошибку трудно заметить - сильная."
+  },
+  "notes": "Навыки адаптированы под Qwen Code: имена инструментов, cmd.exe на Windows, пути относительно папки навыка (base_dir в get_skill)."
+}
