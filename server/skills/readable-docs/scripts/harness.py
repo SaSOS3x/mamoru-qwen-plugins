@@ -69,19 +69,31 @@ def numbering(indent=709, hanging=0, left=0):
             '</w:numbering>')
 
 
-def p(text="", ppr=""):
+def p(text="", ppr="", rpr=""):
     if not text and not ppr:
         return "<w:p/>"
-    return f'<w:p>{ppr}<w:r><w:t xml:space="preserve">{text}</w:t></w:r></w:p>'
+    run = f'<w:r>{rpr}<w:t xml:space="preserve">{text}</w:t></w:r>' if text else ''
+    return f'<w:p>{ppr}{run}</w:p>'
 
 
 H1 = '<w:pPr><w:outlineLvl w:val="0"/></w:pPr>'
+# Заголовок после первого: красная строка 709 (ГОСТ, правка 2026-12-13).
+H1_IND = '<w:pPr><w:outlineLvl w:val="0"/><w:ind w:firstLine="709"/></w:pPr>'
 LI = '<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>'
-TBL = ('<w:tbl><w:tblPr/><w:tr><w:tc><w:tcPr/>'
-       '<w:p><w:r><w:t>Ячейка</w:t></w:r></w:p></w:tc></w:tr></w:tbl>')
+TNR = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/></w:rPr>'
+TNR11 = ('<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'
+         '<w:sz w:val="22"/></w:rPr>')
+# Таблица с текстом TNR 11 пт (правило 2026-12-13) и без него (нарушение).
+TBL_GOOD = ('<w:tbl><w:tblPr/><w:tr><w:tc><w:tcPr/>'
+            f'<w:p><w:r>{TNR11}<w:t>Ячейка</w:t></w:r></w:p></w:tc></w:tr></w:tbl>')
+TBL_BAD = ('<w:tbl><w:tblPr/><w:tr><w:tc><w:tcPr/>'
+           '<w:p><w:r><w:t>Ячейка</w:t></w:r></w:p></w:tc></w:tr></w:tbl>')
 
 
-def document(defects=False):
+def document(defects=False, new_bad=False):
+    # new_bad: нарушены только новые правила 2026-12-13 (заголовок после первого без
+    # красной строки и TNR, таблица без TNR 11 пт), старые правила соблюдены.
+    bad_new = defects or new_bad
     body = [
         p("Министерство науки и высшего образования"),
         p("Кафедра информатики"),
@@ -89,7 +101,7 @@ def document(defects=False):
         p("Тема: проверка оформления"),
         p("Выполнил: студент"),
         p("Город 2026"),
-        p("1 Основная часть", H1),
+        p("1 Основная часть", H1, TNR),
         p("Текст основной части. Он написан простыми предложениями.",
           '<w:pPr><w:spacing w:after="200"/></w:pPr>' if defects else ""),
     ]
@@ -97,12 +109,12 @@ def document(defects=False):
         body.append(p())  # пустая строка перед подписью таблицы
     body += [
         p("Таблица 1 - Пример таблицы"),
-        TBL,
+        TBL_BAD if bad_new else TBL_GOOD,
         p(),
         p("первый пункт списка", LI),
         p("второй пункт списка", LI),
         p(),
-        p("2 Вторая часть", H1),
+        p("2 Вторая часть", H1 if bad_new else H1_IND, '' if bad_new else TNR),
         p("Заключение."),
     ]
     if defects:
@@ -111,23 +123,27 @@ def document(defects=False):
             f'<w:document xmlns:w="{W}"><w:body>{"".join(body)}</w:body></w:document>')
 
 
-def build_docx(path, defects=False):
+def build_docx(path, defects=False, new_bad=False):
     num = numbering(indent=400 if defects else 709,
                     hanging=360 if defects else 0, left=720 if defects else 0)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", CT)
-        z.writestr("word/document.xml", document(defects))
+        z.writestr("word/document.xml", document(defects, new_bad))
         z.writestr("word/styles.xml", STYLES)
         z.writestr("word/numbering.xml", num)
 
 
 def corrupt_docx(src, dst):
-    """Точечная порча копии: отступ первой строки списка 709 -> 400."""
+    """Точечная порча копии: отступ списка 709->400, красная строка заголовка 709->0,
+    кегль таблицы 22->28. Проверки обязаны поймать и старое, и новое правило."""
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.namelist():
             data = zin.read(item)
             if item == "word/numbering.xml":
                 data = data.replace(b'w:firstLine="709"', b'w:firstLine="400"')
+            if item == "word/document.xml":
+                data = data.replace(b'<w:ind w:firstLine="709"/>', b'<w:ind w:firstLine="0"/>')
+                data = data.replace(b'<w:sz w:val="22"/>', b'<w:sz w:val="28"/>')
             zout.writestr(item, data)
 
 
@@ -149,6 +165,8 @@ def main():
         build_docx(clean_docx)
         dirty_docx = tmp / "dirty.docx"
         build_docx(dirty_docx, defects=True)
+        new_bad_docx = tmp / "new_bad.docx"
+        build_docx(new_bad_docx, new_bad=True)
 
         if MUTATE:
             # Порча 1: тире в копии чистого текста.
@@ -187,6 +205,15 @@ def main():
               and "пункт списка" in r.stdout
               and "интервал перед или после абзаца не 0" in r.stdout
               and "формула или обозначение набраны текстом" in r.stdout)
+
+        # 4b. Новые правила 2026-12-13: заголовок после первого (красная строка + TNR)
+        # и таблица (TNR 11 пт). Фикстура нарушает только их - проверка обязана поймать.
+        r = run("check_layout.py", str(new_bad_docx))
+        check("layout-new-rules-rejected",
+              r.returncode == 1 and "заголовок после первого: нет красной строки" in r.stdout
+              and "заголовок после первого: шрифт" in r.stdout
+              and "таблица: шрифт" in r.stdout
+              and "таблица: кегль" in r.stdout)
 
     # 5. Структура навыка: фронтматтер, описание <= 500, формат Harness, скрипты на месте.
     skill = (HERE / "SKILL.md").read_text(encoding="utf-8")

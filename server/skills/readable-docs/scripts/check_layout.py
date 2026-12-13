@@ -5,6 +5,8 @@
 
 Что проверяется в основной части (от первого заголовка первого уровня до конца):
   - пункты списков: отступ первой строки 1,25 см (709 twips), левый отступ 0, без выступа;
+  - заголовки первого уровня после первого: красная строка 1,25 см и шрифт Times New Roman;
+  - текст в ячейках таблиц: шрифт Times New Roman, кегль 11 пт (--font, --table-size);
   - рисунок с подписью, листинг и таблица отделены пустой строкой сверху и снизу;
   - перед заголовком первого уровня пустая строка (кроме заголовка с новой страницы);
   - пустые строки одиночные, с интервалом как у текста (1,5) и без интервалов перед и после;
@@ -196,6 +198,43 @@ def run_font(r):
     return (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() if f is not None else ''
 
 
+def eff_run(doc, r, p):
+    """Эффективные шрифт и кегль фрагмента: прямое rPr, затем стиль абзаца (от конкретного
+    к базовому), затем docDefaults. Кегль в half-points (22 = 11 пт)."""
+    font = size = None
+    rpr = r.find(q('rPr'))
+    if rpr is not None:
+        f = rpr.find(q('rFonts'))
+        if f is not None:
+            font = (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() or None
+        sz = rpr.find(q('sz'))
+        if sz is not None:
+            size = wv(sz)
+    for s in reversed(doc.ppr_layers(p)[2]):
+        srpr = s.find(q('rPr'))
+        if srpr is None:
+            continue
+        if font is None:
+            f = srpr.find(q('rFonts'))
+            if f is not None:
+                font = (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() or None
+        if size is None:
+            sz = srpr.find(q('sz'))
+            if sz is not None:
+                size = wv(sz)
+    dd = doc.doc_defaults('rPr')
+    if dd is not None:
+        if font is None:
+            f = dd.find(q('rFonts'))
+            if f is not None:
+                font = (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() or None
+        if size is None:
+            sz = dd.find(q('sz'))
+            if sz is not None:
+                size = wv(sz)
+    return font, size
+
+
 def is_code(p, chain):
     """Строка листинга: стиль кода или моноширинный шрифт у всех фрагментов (пустая строка кода тоже)."""
     names = ' '.join((wv(s.find(q('name'))) or '').lower() for s in chain)
@@ -234,7 +273,10 @@ def main():
     ap.add_argument('docx')
     ap.add_argument('--indent', type=int, default=709, help='отступ первой строки, twips (709 = 1,25 см)')
     ap.add_argument('--line', type=int, default=360, help='межстрочный интервал текста, 240 = 1,0, 360 = 1,5')
+    ap.add_argument('--font', default='times new roman', help='шрифт заголовков после первого и таблиц (по умолчанию Times New Roman)')
+    ap.add_argument('--table-size', type=int, default=22, help='кегль текста в таблицах, half-points (22 = 11 пт)')
     args = ap.parse_args()
+    args.font = args.font.lower()
     try:
         doc = Doc(args.docx)
     except _XML_ERRORS as e:
@@ -345,6 +387,19 @@ def main():
             bad('нет пустой строки перед заголовком первого уровня', it)
         if it['h1'] and it['page_before'] and i > 0 and items[i - 1].get('blank'):
             bad('пустая строка перед заголовком с новой страницы (останется внизу прошлой страницы)', it)
+        if it['h1'] and i > 0:
+            # Заголовки после первого: красная строка и шрифт (ГОСТ, правка пользователя 2026-12-13).
+            ind = it['ind']
+            first = int(ind.get('firstLine', 0))
+            hanging = int(ind.get('hanging', 0))
+            if hanging or abs(first - args.indent) > 10:
+                bad(f'заголовок после первого: нет красной строки (первая строка {first}, выступ {hanging}, '
+                    f'нужно {args.indent}, 0)', it)
+            runs = [r for r in it['el'].iter(q('r')) if text_of(r).strip()]
+            if runs:
+                font, _ = eff_run(doc, runs[0], it['el'])
+                if font != args.font:
+                    bad(f'заголовок после первого: шрифт {font or "не задан"}, нужен {args.font}', it)
         if it['blank']:
             if i > 0 and items[i - 1].get('blank'):
                 bad('две пустые строки подряд', items[i - 1] if items[i - 1]['text'] else it)
@@ -396,6 +451,23 @@ def main():
                     problems.setdefault('формула или обозначение набраны текстом, а не формулой Word', []).append(
                         text[max(0, m.start() - 20):m.end() + 25])
                     break
+
+    # Таблицы: шрифт и кегль текста в ячейках (по умолчанию Times New Roman 11 пт, ГОСТ,
+    # правка пользователя 2026-12-13). Отступы и пустые строки в ячейках не проверяются.
+    for el in main_els:
+        if el.tag != q('tbl'):
+            continue
+        for p in el.iter(q('p')):
+            for r in p.iter(q('r')):
+                txt = text_of(r).strip()
+                if not txt:
+                    continue
+                font, size = eff_run(doc, r, p)
+                if font != args.font:
+                    problems.setdefault(f'таблица: шрифт {font or "не задан"}, нужен {args.font}', []).append(txt[:60])
+                if size != str(args.table_size):
+                    disp = f'{int(size) / 2:g} пт' if size else 'не задан'
+                    problems.setdefault(f'таблица: кегль {disp}, нужен {args.table_size / 2:g} пт', []).append(txt[:60])
 
     total = sum(len(v) for v in problems.values())
     print(f'Проверено элементов основной части: {len(items)}, титульных абзацев: {len(title)}, блоков: {len(blocks)} '
