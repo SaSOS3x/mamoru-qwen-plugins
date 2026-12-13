@@ -123,6 +123,26 @@ async def main(with_harness: bool):
                                 / "tests" / "fixtures" / "journal_summary.md")}))
                 check("journal_lint: фикстура exit 0",
                       isinstance(jl, dict) and jl.get("exit") == 0, str(jl)[:300])
+
+            if "--with-lab" in sys.argv:
+                idx = _json(await session.call_tool("lab_index", {}))
+                names = {e["name"] for e in idx} if isinstance(idx, list) else set()
+                check("lab_index: журналы разработки",
+                      {"skill-forge", "project-journal", "agent-delegation"} <= names,
+                      str(sorted(names))[:300])
+                lab = _json(await session.call_tool("get_lab_journal", {"name": "skill-forge"}))
+                check("get_lab_journal: журнал skill-forge",
+                      isinstance(lab, dict) and "анализ" in lab.get("journal", ""),
+                      str(lab)[:200])
+                laba = _json(await session.call_tool("get_lab_journal",
+                                                     {"name": "agent-delegation", "archive": True}))
+                check("get_lab_journal: архив agent-delegation",
+                      isinstance(laba, dict) and bool(laba.get("archive")), str(laba)[:200])
+                lr = await session.read_resource("mamoru://lab/project-journal")
+                check("resources/read: lab", "Дневник" in lr.contents[0].text
+                      or "проект" in lr.contents[0].text.lower())
+                badlab = await session.call_tool("get_lab_journal", {"name": "../../server"})
+                check("path-guard: lab traversal отклонён", badlab.isError)
     return 1 if fails else 0
 
 

@@ -21,6 +21,7 @@ from mcp.types import ToolAnnotations
 
 HERE = Path(__file__).resolve().parent
 SK = Path(os.environ.get("MAMORU_SKILLS", HERE / "skills")).resolve()
+LAB_ROOT = Path(os.environ.get("MAMORU_LAB", HERE.parent / "skills-lab")).resolve()
 AGENTS_DIR = HERE / "agents"
 CAT_PATH = HERE / "catalog.json"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -177,6 +178,51 @@ def agents() -> list:
     return [_profile(p.stem) for p in sorted(AGENTS_DIR.glob("*.json"))]
 
 
+# ------------------------------------------- tools: журналы разработки skills-lab
+
+def _lab_dir(name: str) -> Path:
+    if not NAME.match(name or ""):
+        raise ValueError(f"bad lab name: {name!r}")
+    d = (LAB_ROOT / name).resolve()
+    if not d.is_dir() or d.parent != LAB_ROOT:
+        raise ValueError(f"unknown lab journal: {name}")
+    return d
+
+
+@mcp.tool(annotations=READ_ONLY)
+def lab_index() -> list:
+    """Журналы разработки навыков (skills-lab): из какой задачи вырос навык, что
+    пробовали, какие правки привели к ошибкам, а какие помогли. [{name,lines,has_archive}].
+    Читай перед правкой навыка (skill-forge) и чтобы не повторять прошлых ошибок."""
+    out = []
+    if not LAB_ROOT.is_dir():
+        return out
+    for d in sorted(LAB_ROOT.iterdir()):
+        j = d / "JOURNAL.md"
+        if d.is_dir() and j.is_file():
+            out.append({"name": d.name,
+                        "lines": len(j.read_text(encoding="utf-8").splitlines()),
+                        "has_archive": (d / "JOURNAL-архив.md").is_file()})
+    return out
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_lab_journal(name: str, archive: bool = False) -> dict:
+    """Журнал разработки навыка (skills-lab/<name>/JOURNAL.md): записи четырёх типов
+    (анализ/исследование/разработка/тест), проверенное отделено от предположений.
+    archive=True добавляет сжатый архив старых записей. Это история «что привело к
+    ошибкам и что помогло» — читай перед изменением навыка и при разборе прошлых решений."""
+    d = _lab_dir(name)
+    j = d / "JOURNAL.md"
+    if not j.is_file():
+        raise ValueError(f"нет JOURNAL.md в skills-lab/{name}")
+    out = {"name": name, "journal": j.read_text(encoding="utf-8")}
+    if archive:
+        a = d / "JOURNAL-архив.md"
+        out["archive"] = a.read_text(encoding="utf-8") if a.is_file() else None
+    return out
+
+
 # ------------------------------------------------------- tools: доменные обёртки
 
 @mcp.tool(annotations=READ_ONLY)
@@ -302,6 +348,25 @@ def res_harness(name: str) -> str:
 @mcp.resource("mamoru://ref/{name}/{file}", mime_type="text/plain")
 def res_ref(name: str, file: str) -> str:
     return get_reference(name, file)
+
+
+@mcp.resource("mamoru://lab", mime_type="application/json")
+def res_lab_index() -> str:
+    """Указатель журналов разработки навыков (skills-lab)."""
+    return json.dumps(lab_index(), ensure_ascii=False, indent=2)
+
+
+@mcp.resource("mamoru://lab/{name}", mime_type="text/markdown")
+def res_lab(name: str) -> str:
+    return (_lab_dir(name) / "JOURNAL.md").read_text(encoding="utf-8")
+
+
+@mcp.resource("mamoru://lab/{name}/archive", mime_type="text/markdown")
+def res_lab_archive(name: str) -> str:
+    a = _lab_dir(name) / "JOURNAL-архив.md"
+    if not a.is_file():
+        raise ValueError(f"нет архива журнала skills-lab/{name}")
+    return a.read_text(encoding="utf-8")
 
 
 # --------------------------------------------------------------------- prompts

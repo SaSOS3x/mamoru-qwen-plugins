@@ -21,6 +21,9 @@ description: Entry point to the Mamoru MCP skill library. Use BEFORE writing cod
    (JDK/Gradle/Minecraft/браузерный MCP) — честно скажи, что не проверено.
 5. Явный вызов: `/mamoru_<name>` (дефисы → подчёркивания) или `@mamoru:skill/<name>`.
    Референсы: `get_reference(skill, file)`.
+6. Перед правкой навыка и при разборе прошлых решений: `lab_index` → `get_lab_journal(name)`
+   (журнал разработки skills-lab: что привело к ошибкам, что помогло; `archive=true` — архив).
+   Журнал навыка ведётся по skill-forge (4 типа записей), дневник проекта — по project-journal.
 
 ## Разделение по агентам
 `get_skill(name, agent=...)`: `qwen` — активный профиль; `deepseek` и `claude` — заглушки
